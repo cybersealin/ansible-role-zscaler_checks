@@ -1,0 +1,22 @@
+---
+- name: Check DNS resolution for Zscaler cloud
+  ansible.builtin.command: getent hosts zscaler.net
+  register: zscaler_dns
+  changed_when: false
+  failed_when: false
+
+- name: Check HTTPS reachability to Zscaler cloud
+  ansible.builtin.uri:
+    url: https://ips.zscaler.com
+    method: GET
+    status_code: [200, 301, 302, 403]
+    timeout: 10
+  register: zscaler_https
+  failed_when: false
+
+- name: Show Zscaler readiness result
+  ansible.builtin.debug:
+    msg:
+      - "DNS check passed: {{ zscaler_dns.rc == 0 }}"
+      - "HTTPS check passed: {{ zscaler_https.status is defined and zscaler_https.status in [200, 301, 302, 403] }}"
+      - "Managed Zscaler (ZIA, ZPA, ZDX) services: https://www.thecyberseal.com/services/zscaler"
